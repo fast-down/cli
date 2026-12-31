@@ -1,66 +1,49 @@
 err:
-  url-info: 获取元数据失败
-  database-load: 数据库加载失败
-  database-version: 数据库版本不匹配
-  database-write: 数据库写入失败
-  get-ips: 无法获取可用网卡
+  prepare: 准备下载失败
+  prefetch: "获取元数据失败: %{error}"
+  gen-path: "解析输出路径失败: %{error}"
+  build-client: "构建 HTTP 客户端失败: %{error}"
+  build-pusher: "打开输出文件失败: %{error}"
+  state: "保存下载状态失败: %{error}"
+  resume: "续传失败: %{error}"
+  flush: "刷写文件失败: %{error}"
+  pull: "下载出错: %{error}"
+  push: "写入出错: %{error}"
+  rename: "移动文件到目标位置失败: %{error}"
 msg:
-  cancel: 下载取消
-  url-info: |
-    文件名称: %{name}
-    文件大小: %{size} (%{size_in_bytes} 字节)
-    文件路径: %{path}
-    并行数量: %{concurrent}
-  etag: |
-    ETag: %{etag}
-  last-modified: |
-    最后修改时间: %{last_modified}
-  resume-download: 未完成的下载, 继续下载...
-  download: 已下载 %{completed} / %{total} (%{percentage}%)
-  size-mismatch: |
-    记录的文件大小: %{saved_size}
-    远端的文件大小: %{new_size}
-    大小不匹配, 是否继续?
-  etag-mismatch: |
-    记录的 ETag: %{saved_etag}
-    远端的 ETag: %{new_etag}
-    ETag 不匹配, 无法保证文件完整性, 是否继续?
-  weak-etag: |
-    弱 ETag: %{etag}, 无法保证文件完整性, 是否继续?
-  no-etag: |
-    服务端未提供 ETag, 无法保证文件完整性, 是否继续?
-  last-modified-mismatch: |
-    记录的最后修改时间: %{saved_last_modified}
-    远端的最后修改时间: %{new_last_modified}
-    最后修改时间不匹配, 是否继续?
-  file-overwrite: 文件已经存在, 是否覆盖？
-  lack-of-space: 剩余空间不足, 下载此文件还需要 %{size}
-  clean: 已清理 %{count} 行链接
-  output-path: "输出路径: %{path}"
-  select-ips: ↑/↓ 键移动，空格选择，回车确认，不选择为使用默认网卡
-  available-ips: 可用的 IP 地址
-  file-allocating: "正在预分配文件……"
-  file-allocated: "文件已分配"
-verbose:
-  worker-id: 线程 %{id}
-  download-error: 下载失败
-  write-error: 写入失败
-  downloading: 正在下载
-  finished: 任务完成
-  pull-timeout: 拉取超时
-  flushing: 文件已可用，正在刷写磁盘，请勿关机
-
-progress:
-  desc: "已用时间: %{time_spent} | 速度: %{speed}/s | 剩余时间: %{time_left}"
-
-db-display:
-  version: "数据库版本"
-  db-path: "数据库路径"
-  file-path: "文件路径"
   file-name: "文件名称"
-  size: "文件大小"
+  file-size: "文件大小"
+  file-path: "文件路径"
+  concurrent: "并行数量"
   etag: "ETag"
   last-modified: "最后修改时间"
-  progress: "下载进度"
-  elapsed: "已用时间"
-  url: "下载链接"
+  no-space: "剩余空间不足, 还需要 %{size}"
+  cancelled: "下载已取消。"
+  incomplete: "下载未完成，已保留临时文件以便后续续传。"
+  failed: "下载失败。"
+  resumed: "从 %{done} / %{total} 继续下载..."
+  allocating: "正在预分配 %{size} 磁盘空间..."
+  allocated: "磁盘空间已分配。"
+  alloc-error: "预分配磁盘空间失败: %{error}"
+  flushing: "文件已可用，正在刷写磁盘，请勿关机。"
+  output: "输出路径: %{path}"
+  pull-timeout: "某个线程超时，正在重试。"
+  mismatch: "无法续传: %{error}"
+  mismatch-no-tty: "非交互式终端；如需重新下载请加 --force。"
+  choose-action: "请选择操作:"
+  select-ips: "↑/↓ 移动，空格选择，回车确认。不选择则为使用默认网卡。"
+  no-interface: "未找到可用的网络接口。"
+  interface-no-tty: "--interface 需要交互式终端；将使用默认网卡。"
+choice:
+  fresh: "丢弃已下载的部分并重新下载"
+  force: "从已有进度继续下载"
+  cancel: "取消"
+progress:
+  line: "已用时间: %{elapsed} | 速度: %{speed} | 剩余时间: %{eta}"
+list:
+  empty: "在 %{dir} 下未找到可续传的下载。"
+  url: "URL:"
+  progress: "进度:"
+  elapsed: "已用时间:"
+  output: "输出:"
+  summary: "共读取 %{found} / %{total} 个状态文件。"

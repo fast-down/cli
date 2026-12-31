@@ -86,61 +86,63 @@ powershell -ExecutionPolicy ByPass -c "irm https://fd.s121.top/update/cli/instal
 
 ```text
 > fd download -h
-fast-down v2.7.3
-Download file (default)
+Download a file (the default when no subcommand is given)
 
 Usage: fd download [OPTIONS] <URL>
 
 Arguments:
-  <URL>  URL to download
+  <URL>  The URL to download
 
 Options:
-  -f, --force
-          Force overwrite existing file
-      --no-resume
-          Disable resumable download
-  -d, --dir <SAVE_FOLDER>
-          Save directory [default: .]
-  -t, --threads <THREADS>
-          Number of download threads [default: 32]
-  -o, --out <FILE_NAME>
-          Custom file name
-  -p, --proxy <PROXY>
-          Proxy address (format: http://proxy:port or socks5://proxy:port). Leave empty to use system proxy, use -p "" to disable proxy
-  -H, --header <Key: Value>
-          Custom request header (can be used multiple times)
-      --min-chunk-size <MIN_CHUNK_SIZE>
-          Minimum chunk size (unit: B) [default: 1048576]
-      --write-buffer-size <WRITE_BUFFER_SIZE>
-          Write buffer size (unit: B) [default: 8388608]
-      --write-queue-cap <WRITE_QUEUE_CAP>
-          Write queue capacity [default: 10240]
-      --progress-width <PROGRESS_WIDTH>
-          Progress bar width
-      --retry-gap <RETRY_GAP>
-          Retry interval (unit: ms) [default: 500]
-      --repaint-gap <REPAINT_GAP>
-          Progress bar redraw interval (unit: ms) [default: 200]
-      --pull-timeout <PULL_TIMEOUT>
-          Pull timeout (unit: ms) [default: 5000]
-      --browser
-          Simulate browser behavior
-  -y, --yes
-          Auto confirm all prompts
-  -v, --verbose
-          Verbose output
-      --accept-invalid-certs
-          Allow invalid certificates
-      --accept-invalid-hostnames
-          Allow invalid hostnames
-  -i, --interface
-          Use interactive interface to select network interface
-      --ip <IP address of network interface>
-          Custom network interface (can be used multiple times)
-      --max-speculative <MAX_SPECULATIVE>
-          Maximum speculative threads [default: 3]
-      --write-method <WRITE_METHOD>
-          Write method (mmap is faster, std has better compatibility) [default: mmap] [possible values: mmap, std]
-  -h, --help
-          Print help
+  -d, --dir <DIR>                     Save directory [default: .]
+  -o, --out <NAME>                    Output file name (a template with --parse-filename)
+      --parse-filename                Expand `--out` with {host}/{parent_path}/{file_name}/{file_stem}{file_ext}; {file_ext} includes the leading dot
+  -t, --threads <THREADS>             Number of parallel download workers [default: 32]
+  -f, --force                         Overwrite an existing file instead of uniquifying
+      --no-resume                     Do not resume; re-download from the beginning
+  -p, --proxy <PROXY>                 Proxy URL; omit for system proxy, "" disables it
+  -H, --header <Name: Value>          Extra request header (repeatable)
+      --min-chunk-size <BYTES>        Minimum chunk size [default: 1048576]
+      --chunk-window <BYTES>          Chunk smoothing window [default: 8192]
+      --write-buffer-size <BYTES>     Write buffer size (--write-method std) [default: 16777216]
+      --cache-high-watermark <BYTES>  Merge-flush trigger size [default: 16777216]
+      --cache-low-watermark <BYTES>   Drain-down size after a merge flush [default: 8388608]
+      --write-queue-cap <N>           Write queue capacity [default: 10240]
+      --retry-gap <DURATION>          Retry interval [default: 500ms]
+      --retry-times <N>               Metadata-fetch retries [default: 10]
+      --pull-timeout <DURATION>       Drop and re-connect a stalled pull [default: 5s]
+      --repaint-gap <DURATION>        Progress interval [default: 500ms]
+      --progress-width <COLS>         Progress bar width; 0 disables it
+      --max-speculative <N>           Max speculative workers [default: 3]
+      --write-method <METHOD>         Write method [default: mmap] [possible values: mmap, std]
+      --pre-alloc                     Pre-allocate the whole file on disk
+      --sync-all                      fsync the file after the download
+      --max-redirects <N>             Maximum redirects to follow [default: 20]
+      --ip <IP>                       Bind outgoing requests to this local IP (repeatable)
+  -i, --interface                     Pick local IPs interactively
+      --cookie-store                  Persist cookies across requests
+      --accept-invalid-certs          Accept invalid TLS certificates (dangerous)
+      --accept-invalid-hostnames      Accept invalid TLS hostnames (dangerous)
+  -v, --verbose                       Print extra diagnostics
+  -y, --yes                           Answer every prompt with its default
+  -h, --help                          Print help
 ```
+
+A bare `fd <URL>` is shorthand for `fd download <URL>`. `fd list [DIR]` scans a
+directory recursively for resumable `.fd` state files and prints them without
+touching the network.
+
+Requests send `User-Agent: fast-down/<version> (+https://github.com/fast-down/core)`
+by default (sites such as Wikimedia reject requests with no UA); override it
+with `-H "User-Agent: ..."`. For `--parse-filename`, `{file_ext}` already
+includes the leading dot: use `{file_stem}{file_ext}` (not
+`{file_stem}.{file_ext}`, which would produce `README..md`).
+
+### Exit codes
+
+| Code | Meaning                                                            |
+| ---- | ----------------------------------------------------------------- |
+| 0    | The command completed (or a listing was printed).                 |
+| 1    | A download failed.                                                |
+| 2    | A download stopped incomplete; `.part`/`.fd` are kept to resume.  |
+| 130  | A download was cancelled (Ctrl+C); `.part`/`.fd` are kept.        |

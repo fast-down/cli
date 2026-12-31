@@ -1,69 +1,49 @@
 err:
-  url-info: Failed to fetch metadata
-  database-load: Database load error
-  database-version: Database version mismatch
-  database-write: Database write error
-  get-ips: Unable to get available network interfaces
+  prepare: Failed to prepare the download
+  prefetch: "Failed to fetch metadata: %{error}"
+  gen-path: "Failed to resolve the output path: %{error}"
+  build-client: "Failed to build the HTTP client: %{error}"
+  build-pusher: "Failed to open the output file: %{error}"
+  state: "Failed to persist download state: %{error}"
+  resume: "Resume failed: %{error}"
+  flush: "Failed to flush the file: %{error}"
+  pull: "Download error: %{error}"
+  push: "Write error: %{error}"
+  rename: "Failed to move the file into place: %{error}"
 msg:
-  cancel: Cancelling...
-  url-info: |
-    File Name: %{name}
-    File Size: %{size} (%{size_in_bytes} bytes)
-    File Path: %{path}
-    Concurrent: %{concurrent}
-  etag: |
-    ETag: %{etag}
-  last-modified: |
-    Last-Modified: %{last_modified}
-  resume-download: Incomplete download. Resuming...
-  download: Downloaded %{completed} / %{total} (%{percentage}%)
-  size-mismatch: |
-    Original File Size: %{saved_size}
-    Received File Size: %{new_size}
-    Size mismatch, continue?
-  etag-mismatch: |
-    Original ETag: %{saved_etag}
-    Received ETag: %{new_etag}
-    ETag mismatch, file integrity cannot be guaranteed.
-    Continue?
-  weak-etag: |
-    Weak ETag: %{etag}, file integrity cannot be guaranteed.
-    Continue?
-  no-etag: |
-    Server doesn't provide an ETag, file integrity cannot be guaranteed.
-    Continue?
-  last-modified-mismatch: |
-    Original Last-Modified: %{saved_last_modified}
-    Received Last-Modified: %{new_last_modified}
-    Last-Modified mismatch, continue?
-  file-overwrite: File already exists, overwrite？
-  lack-of-space: There is not enough space left, and another %{size} is required to download this file.
-  clean: Cleaned %{count} lines of links.
-  output-path: "Output path: %{path}"
-  select-ips: ↑/↓ to move, Space to select, Enter to confirm. Leave unselected to use the default network interface.
-  available-ips: Available IP addresses
-  file-allocating: "Allocating disk space..."
-  file-allocated: "Space allocated"
-verbose:
-  worker-id: Worker %{id}
-  download-error: Download Error
-  write-error: Write Error
-  downloading: Downloading
-  finished: Finished
-  pull-timeout: Pull Timeout
-  flushing: File available. Committing to disk, do not power off.
-
-progress:
-  desc: "Time Elapsed: %{time_spent} | Speed: %{speed}/s | Time Left: %{time_left}"
-
-db-display:
-  version: "Database Version"
-  db-path: "Database Path"
-  file-path: "File Path"
   file-name: "File Name"
-  size: "Size"
+  file-size: "File Size"
+  file-path: "File Path"
+  concurrent: "Concurrent"
   etag: "ETag"
-  last-modified: "Last Modified"
-  progress: "Progress"
-  elapsed: "Elapsed"
-  url: "URL"
+  last-modified: "Last-Modified"
+  no-space: "Not enough free space; another %{size} is required."
+  cancelled: "Download cancelled."
+  incomplete: "Download incomplete; the partial file is kept for a later resume."
+  failed: "Download failed."
+  resumed: "Resuming from %{done} / %{total}..."
+  allocating: "Allocating %{size} on disk..."
+  allocated: "Disk space allocated."
+  alloc-error: "Failed to allocate disk space: %{error}"
+  flushing: "File available. Committing to disk, do not power off."
+  output: "Output path: %{path}"
+  pull-timeout: "A worker timed out and is retrying."
+  mismatch: "Cannot resume: %{error}"
+  mismatch-no-tty: "No interactive terminal; re-run with --force to start over."
+  choose-action: "Choose an action:"
+  select-ips: "↑/↓ move, Space selects, Enter confirms. Leave empty to use the default interface."
+  no-interface: "No usable network interfaces were found."
+  interface-no-tty: "--interface needs an interactive terminal; using the default interface."
+choice:
+  fresh: "Discard the partial file and download again"
+  force: "Continue from the existing partial data"
+  cancel: "Cancel"
+progress:
+  line: "Elapsed: %{elapsed} | Speed: %{speed} | ETA: %{eta}"
+list:
+  empty: "No resumable downloads found under %{dir}."
+  url: "URL:"
+  progress: "Progress:"
+  elapsed: "Elapsed:"
+  output: "Output:"
+  summary: "%{found} of %{total} state file(s) could be read."

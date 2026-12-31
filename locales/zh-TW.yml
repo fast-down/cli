@@ -1,66 +1,49 @@
 err:
-  url-info: 獲取元數據失敗
-  database-load: 載入下載記錄失敗
-  database-version: 資料庫版本不匹配
-  database-write: 寫入資料庫失敗
-  get-ips: 無法獲取可用網路介面卡
+  prepare: 準備下載失敗
+  prefetch: "獲取元數據失敗: %{error}"
+  gen-path: "解析輸出路徑失敗: %{error}"
+  build-client: "建立 HTTP 用戶端失敗: %{error}"
+  build-pusher: "開啟輸出檔案失敗: %{error}"
+  state: "儲存下載狀態失敗: %{error}"
+  resume: "續傳失敗: %{error}"
+  flush: "寫入磁碟失敗: %{error}"
+  pull: "下載出錯: %{error}"
+  push: "寫入出錯: %{error}"
+  rename: "移動檔案到目標位置失敗: %{error}"
 msg:
-  cancel: 下載取消
-  url-info: |
-    檔案名稱: %{name}
-    檔案大小: %{size} (%{size_in_bytes} 位元組)
-    檔案路徑: %{path}
-    並行數量: %{concurrent}
-  etag: |
-    ETag: %{etag}
-  last-modified: |
-    最後修改時間: %{last_modified}
-  resume-download: 未完成的下載, 繼續下載...
-  download: 已下載 %{completed} / %{total} (%{percentage}%)
-  size-mismatch: |
-    記錄的檔案大小: %{saved_size}
-    遠端的檔案大小: %{new_size}
-    大小不匹配, 是否繼續?
-  etag-mismatch: |
-    記錄的 ETag: %{saved_etag}
-    遠端的 ETag: %{new_etag}
-    ETag 不匹配, 無法保證檔案完整性, 是否繼續?
-  weak-etag: |
-    Weak ETag: %{etag}, 無法保證檔案完整性, 是否繼續?
-  no-etag: |
-    伺服器端未提供 ETag, 無法保證檔案完整性, 是否繼續?
-  last-modified-mismatch: |
-    記錄的最後修改時間: %{saved_last_modified}
-    遠端的最後修改時間: %{new_last_modified}
-    最後修改時間不匹配, 是否繼續?
-  file-overwrite: 檔案已經存在, 是否覆蓋？
-  lack-of-space: 剩餘空間不足, 下載此檔還需要 %{size}
-  clean: 已清除 %{count} 行連結
-  output-path: "輸出路徑: %{path}"
-  select-ips: ↑/↓ 鍵移動，空白鍵選擇，Enter 鍵確認，若未選擇則使用預設網路卡
-  available-ips: 可用的 IP 位址
-  file-allocating: "正在預分配檔案……"
-  file-allocated: "檔案已分配"
-verbose:
-  worker-id: 執行緒 %{id}
-  download-error: 下載失敗
-  write-error: 寫入失敗
-  downloading: 正在下載
-  finished: 任務完成
-  pull-timeout: 拉取超時
-  flushing: 檔案已就緒，正在寫入磁碟，請勿關機。
-
-progress:
-  desc: "已用時間: %{time_spent} | 速度: %{speed}/s | 剩餘時間: %{time_left}"
-
-db-display:
-  version: "資料庫版本"
-  db-path: "資料庫路徑"
-  file-path: "檔案路徑"
   file-name: "檔案名稱"
-  size: "檔案大小"
+  file-size: "檔案大小"
+  file-path: "檔案路徑"
+  concurrent: "並行數量"
   etag: "ETag"
   last-modified: "最後修改時間"
-  progress: "下載進度"
-  elapsed: "已用時間"
-  url: "下載連結"
+  no-space: "剩餘空間不足, 還需要 %{size}"
+  cancelled: "下載已取消。"
+  incomplete: "下載未完成，已保留暫存檔案以便後續續傳。"
+  failed: "下載失敗。"
+  resumed: "從 %{done} / %{total} 繼續下載..."
+  allocating: "正在預分配 %{size} 磁碟空間..."
+  allocated: "磁碟空間已分配。"
+  alloc-error: "預分配磁碟空間失敗: %{error}"
+  flushing: "檔案已就緒，正在寫入磁碟，請勿關機。"
+  output: "輸出路徑: %{path}"
+  pull-timeout: "某個執行緒超時，正在重試。"
+  mismatch: "無法續傳: %{error}"
+  mismatch-no-tty: "非互動式終端；如需重新下載請加上 --force。"
+  choose-action: "請選擇操作:"
+  select-ips: "↑/↓ 移動，空白鍵選擇，Enter 確認。未選擇則使用預設網路卡。"
+  no-interface: "未找到可用的網路介面。"
+  interface-no-tty: "--interface 需要互動式終端；將使用預設網路卡。"
+choice:
+  fresh: "捨棄已下載的部分並重新下載"
+  force: "從既有進度繼續下載"
+  cancel: "取消"
+progress:
+  line: "已用時間: %{elapsed} | 速度: %{speed} | 剩餘時間: %{eta}"
+list:
+  empty: "在 %{dir} 下未找到可續傳的下載。"
+  url: "URL:"
+  progress: "進度:"
+  elapsed: "已用時間:"
+  output: "輸出:"
+  summary: "共讀取 %{found} / %{total} 個狀態檔案。"

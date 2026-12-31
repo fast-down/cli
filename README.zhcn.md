@@ -82,61 +82,62 @@ powershell -ExecutionPolicy ByPass -c "irm https://fd.s121.top/update/cli/instal
 
 ```text
 > fd download -h
-fast-down v2.7.3
-下载文件 (默认)
+Download a file (the default when no subcommand is given)
 
 Usage: fd download [OPTIONS] <URL>
 
 Arguments:
-  <URL>  要下载的URL
+  <URL>  要下载的 URL
 
 Options:
-  -f, --force
-          强制覆盖已有文件
-      --no-resume
-          禁止断点续传
-  -d, --dir <SAVE_FOLDER>
-          保存目录 [default: .]
-  -t, --threads <THREADS>
-          下载线程数 [default: 32]
-  -o, --out <FILE_NAME>
-          自定义文件名
-  -p, --proxy <PROXY>
-          代理地址 (格式: http://proxy:port 或 socks5://proxy:port) 不填为使用系统代理，-p "" 为不使用代理
-  -H, --header <Key: Value>
-          自定义请求头 (可多次使用)
-      --min-chunk-size <MIN_CHUNK_SIZE>
-          最小分片大小 (单位: B) [default: 1048576]
-      --write-buffer-size <WRITE_BUFFER_SIZE>
-          写入缓冲区大小 (单位: B) [default: 8388608]
-      --write-queue-cap <WRITE_QUEUE_CAP>
-          写入通道长度 [default: 10240]
-      --progress-width <PROGRESS_WIDTH>
-          进度条显示宽度
-      --retry-gap <RETRY_GAP>
-          重试间隔 (单位: ms) [default: 500]
-      --repaint-gap <REPAINT_GAP>
-          进度条重绘间隔 (单位: ms) [default: 200]
-      --pull-timeout <PULL_TIMEOUT>
-          拉取超时时间 (单位: ms) [default: 5000]
-      --browser
-          模拟浏览器行为
-  -y, --yes
-          全部确认
-  -v, --verbose
-          详细输出
-      --accept-invalid-certs
-          允许无效证书
-      --accept-invalid-hostnames
-          允许无效主机名
-  -i, --interface
-          是否使用交互式界面选择网卡
-      --ip <网卡的 ip 地址>
-          自定义网卡 (可多次使用)
-      --max-speculative <MAX_SPECULATIVE>
-          最大投机线程数 [default: 3]
-      --write-method <WRITE_METHOD>
-          写入方法 (mmap 速度快, std 兼容性好) [default: mmap] [possible values: mmap, std]
-  -h, --help
-          Print help
+  -d, --dir <DIR>                     保存目录 [default: .]
+  -o, --out <NAME>                    自定义文件名 (--parse-filename 时为模板)
+      --parse-filename                展开 --out 中的 {host}/{parent_path}/{file_name}/{file_stem}{file_ext} 等占位符；{file_ext} 含前导点
+  -t, --threads <THREADS>             下载线程数 [default: 32]
+  -f, --force                         强制覆盖已有文件 (否则自动重命名)
+      --no-resume                     禁止断点续传，从头重新下载
+  -p, --proxy <PROXY>                 代理地址；不填为系统代理，-p "" 为不使用代理
+  -H, --header <Name: Value>          自定义请求头 (可多次使用)
+      --min-chunk-size <BYTES>        最小分片大小 [default: 1048576]
+      --chunk-window <BYTES>          块平滑窗口 [default: 8192]
+      --write-buffer-size <BYTES>     写入缓冲区大小 (--write-method std) [default: 16777216]
+      --cache-high-watermark <BYTES>  触发合并刷新的高水位 [default: 16777216]
+      --cache-low-watermark <BYTES>   合并刷新后回落到的大小 [default: 8388608]
+      --write-queue-cap <N>           写入通道长度 [default: 10240]
+      --retry-gap <DURATION>          重试间隔 [default: 500ms]
+      --retry-times <N>               元数据获取重试次数 [default: 10]
+      --pull-timeout <DURATION>       拉取超时，超时后重连 [default: 5s]
+      --repaint-gap <DURATION>        进度刷新间隔 [default: 500ms]
+      --progress-width <COLS>         进度条宽度；0 为关闭
+      --max-speculative <N>           最大投机线程数 [default: 3]
+      --write-method <METHOD>         写入方法 [default: mmap] [possible values: mmap, std]
+      --pre-alloc                     下载前预分配整个文件
+      --sync-all                      下载完成后 fsync 到磁盘
+      --max-redirects <N>             最大重定向次数 [default: 20]
+      --ip <IP>                       绑定出口网卡的本地 IP (可多次使用)
+  -i, --interface                     交互式选择网卡
+      --cookie-store                  跨请求保存 Cookie
+      --accept-invalid-certs          允许无效证书 (危险)
+      --accept-invalid-hostnames      允许无效主机名 (危险)
+  -v, --verbose                       详细输出
+  -y, --yes                           所有提示均按默认处理
+  -h, --help                          显示帮助
+```
+
+`fd <URL>` 等价于 `fd download <URL>`；`fd list [DIR]` 会递归扫描目录下的
+`.fd` 状态文件并列出（离线，不联网）。
+
+请求默认发送 `User-Agent: fast-down/<版本> (+https://github.com/fast-down/core)`
+（Wikimedia 等站点拒绝无 UA 请求）；可用 `-H "User-Agent: ..."` 覆盖。使用
+`--parse-filename` 时 `{file_ext}` 已包含前导点，请写 `{file_stem}{file_ext}`
+而不是 `{file_stem}.{file_ext}`（后者会得到 `README..md`）。
+
+### 退出码
+
+| 退出码 | 含义                                                   |
+| ------ | ------------------------------------------------------ |
+| 0      | 命令成功 (或完成一次列表输出)                          |
+| 1      | 下载失败                                               |
+| 2      | 下载未完成，已保留 `.part`/`.fd` 以便续传              |
+| 130    | 下载被取消 (Ctrl+C)，已保留 `.part`/`.fd` 以便续传     |
 ```

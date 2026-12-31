@@ -45,13 +45,17 @@ pub async fn download(args: DownloadArgs) -> crate::error::Result<crate::error::
         }
     };
 
-    let filename = ready
-        .final_path
+    // The name the output will take; `final_path` is only borrowed for printing.
+    // When `overwrite` is off and the target already exists, `finalize` renames
+    // to a uniquified sibling (`name (1).ext`), so print that same predicted
+    // path in the opening header instead of the pre-unique base path.
+    let display_path = display_path(&ready);
+    let filename = display_path
         .file_name()
         .map_or_else(String::new, |name| name.to_string_lossy().into_owned());
     println!(
         "{}",
-        fmt::download_info(&ready.info, &filename, &ready.final_path, args.threads)
+        fmt::download_info(&ready.info, &filename, &display_path, args.threads)
     );
 
     // Refuse to start a download that cannot possibly fit.
@@ -88,6 +92,18 @@ pub async fn download(args: DownloadArgs) -> crate::error::Result<crate::error::
 
     let outcome = report(&mut painter, reason);
     Ok(outcome)
+}
+
+/// The path to show before the run starts: the exact target when overwriting,
+/// otherwise the first free sibling (`name`, `name (1)`, …) that finalisation
+/// will pick, so the opening header and the terminal output path agree.
+fn display_path(ready: &fast_down_api::Ready) -> std::path::PathBuf {
+    let overwrite = ready.record.config.overwrite.unwrap_or(false);
+    if overwrite {
+        ready.final_path.clone()
+    } else {
+        next_free_path(&ready.final_path)
+    }
 }
 
 /// First unused sibling of `path`: `path`, then `stem (1).ext`, `stem (2).ext`,
@@ -138,3 +154,30 @@ fn report(painter: &mut Painter, reason: TerminationReason) -> crate::error::Out
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn next_free_path_matches_finalize_numbering() {
+        let dir = std::env::temp_dir().join(format!("fd_display_path_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let target = dir.join("README.md");
+        std::fs::write(&target, b"original").unwrap();
+
+        assert_eq!(
+            next_free_path(&target),
+            dir.join("README (1).md"),
+            "an occupied target must display the first numbered sibling"
+        );
+        std::fs::write(dir.join("README (1).md"), b"second").unwrap();
+        assert_eq!(next_free_path(&target), dir.join("README (2).md"));
+
+        let no_ext = dir.join("download");
+        std::fs::write(&no_ext, b"x").unwrap();
+        assert_eq!(next_free_path(&no_ext), dir.join("download (1)"));
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

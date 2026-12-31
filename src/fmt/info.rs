@@ -1,30 +1,27 @@
-use crate::fmt::format_size;
-use fast_down::UrlInfo;
-use std::path::Path;
+//! The download header printed before a run starts.
 
-#[allow(clippy::cast_precision_loss)]
-pub fn format_download_info(
-    info: &UrlInfo,
-    filename: &str,
-    save_path: &Path,
-    threads: usize,
-) -> String {
-    let mut readable_info = format!(
-        "{}",
-        t!(
-            "msg.url-info",
-            name = filename,
-            size = format_size(info.size as f64),
-            size_in_bytes = info.size,
-            path = save_path.display(),
-            concurrent = threads,
-        )
+use crate::fmt::{path, size};
+use fast_down_api::fast_down::UrlInfo;
+use std::{fmt::Write as _, path::Path};
+
+/// The header printed before a download starts.
+#[must_use]
+pub fn download_info(info: &UrlInfo, filename: &str, output: &Path, threads: usize) -> String {
+    let mut text = format!(
+        "{}: {filename}\n{}: {} ({} bytes)\n{}: {}\n{}: {threads}",
+        t!("msg.file-name"),
+        t!("msg.file-size"),
+        size(info.size),
+        info.size,
+        t!("msg.file-path"),
+        path(output),
+        t!("msg.concurrent"),
     );
-    if let Some(ref etag) = info.file_id.etag {
-        readable_info += &t!("msg.etag", etag = etag);
+    if let Some(etag) = &info.file_id.etag {
+        let _ = write!(text, "\n{}: {etag}", t!("msg.etag"));
     }
-    if let Some(ref last_modified) = info.file_id.last_modified {
-        readable_info += &t!("msg.last-modified", last_modified = last_modified);
+    if let Some(last_modified) = &info.file_id.last_modified {
+        let _ = write!(text, "\n{}: {last_modified}", t!("msg.last-modified"));
     }
-    readable_info
+    text
 }

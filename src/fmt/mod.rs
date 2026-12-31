@@ -1,9 +1,12 @@
+//! Human-readable formatting for sizes, durations, paths and the download
+//! header.
+
 mod info;
+mod path;
 mod size;
-mod string;
 mod time;
 
-pub use info::*;
-pub use size::*;
-pub use string::*;
-pub use time::*;
+pub use info::download_info;
+pub use path::path;
+pub use size::{rate, size};
+pub use time::duration;

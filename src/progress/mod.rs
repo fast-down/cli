@@ -1,3 +1,5 @@
-mod draw;
+//! Live terminal progress rendering.
 
-pub use draw::*;
+mod painter;
+
+pub use painter::Painter;

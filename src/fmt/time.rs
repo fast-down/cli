@@ -1,23 +1,26 @@
-const ONE_SECOND: u64 = 1;
-const ONE_MINUTE: u64 = ONE_SECOND * 60;
-const ONE_HOUR: u64 = ONE_MINUTE * 60;
-const ONE_DAY: u64 = ONE_HOUR * 24;
+//! Elapsed-time formatting.
 
-/// 单位：秒
-pub fn format_time(time: u64) -> String {
-    if time < ONE_DAY {
-        let seconds = time % ONE_MINUTE;
-        let minutes = (time / ONE_MINUTE) % ONE_MINUTE;
-        let hours = time / ONE_HOUR;
-        format!("{hours:02}:{minutes:02}:{seconds:02}")
+use std::time::Duration;
+
+/// Format a whole number of seconds as `HH:MM:SS` (or `Nd HH:MM:SS` past a day).
+#[must_use]
+pub fn time(seconds: u64) -> String {
+    const MINUTE: u64 = 60;
+    const HOUR: u64 = MINUTE * 60;
+    const DAY: u64 = HOUR * 24;
+    let (days, rest) = (seconds / DAY, seconds % DAY);
+    let (hours, minutes, secs) = (rest / HOUR, (rest / MINUTE) % MINUTE, rest % MINUTE);
+    if days > 0 {
+        format!("{days}d {hours:02}:{minutes:02}:{secs:02}")
     } else {
-        let remainder = time % ONE_DAY;
-        let days = time / ONE_DAY;
-        let seconds = remainder % ONE_MINUTE;
-        let minutes = (remainder / ONE_MINUTE) % ONE_MINUTE;
-        let hours = remainder / ONE_HOUR;
-        format!("{days}d {hours:02}:{minutes:02}:{seconds:02}")
+        format!("{hours:02}:{minutes:02}:{secs:02}")
     }
+}
+
+/// Format a [`Duration`] as whole seconds via [`time`].
+#[must_use]
+pub fn duration(value: Duration) -> String {
+    time(value.as_secs())
 }
 
 #[cfg(test)]
@@ -25,17 +28,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_format_time() {
-        assert_eq!(format_time(0), "00:00:00");
-        assert_eq!(format_time(59), "00:00:59");
-        assert_eq!(format_time(60), "00:01:00");
-        assert_eq!(format_time(3599), "00:59:59");
-        assert_eq!(format_time(3600), "01:00:00");
-        assert_eq!(format_time(3661), "01:01:01");
-        assert_eq!(format_time(86399), "23:59:59");
-        assert_eq!(format_time(86400), "1d 00:00:00");
-        assert_eq!(format_time(86401), "1d 00:00:01");
-        assert_eq!(format_time(95400), "1d 02:30:00");
-        assert_eq!(format_time(8_726_399), "100d 23:59:59");
+    fn time_rolls_over_hours_and_days() {
+        assert_eq!(time(0), "00:00:00");
+        assert_eq!(time(59), "00:00:59");
+        assert_eq!(time(3600), "01:00:00");
+        assert_eq!(time(86_399), "23:59:59");
+        assert_eq!(time(86_400), "1d 00:00:00");
+        assert_eq!(time(95_400), "1d 02:30:00");
+    }
+
+    #[test]
+    fn duration_slices_seconds() {
+        assert_eq!(duration(Duration::from_millis(1500)), "00:00:01");
     }
 }

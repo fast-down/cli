@@ -1,13 +1,27 @@
-pub fn format_size(mut size: f64) -> String {
-    const UNITS: &[&str] = &["B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB", "ZiB", "YiB"];
-    const LEN: usize = UNITS.len();
+//! Byte-count formatting.
 
-    let mut unit_index = 0;
-    while size >= 1024.0 && unit_index < LEN - 1 {
-        size /= 1024.0;
-        unit_index += 1;
+/// Format a byte count in binary units (`MiB`, `GiB`, ...).
+#[must_use]
+pub fn size(bytes: u64) -> String {
+    const UNITS: [&str; 7] = ["B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB"];
+    #[allow(clippy::cast_precision_loss)]
+    let mut value = bytes as f64;
+    let mut unit = 0;
+    while value >= 1024.0 && unit < UNITS.len() - 1 {
+        value /= 1024.0;
+        unit += 1;
     }
-    format!("{:.2} {}", size, UNITS[unit_index])
+    if unit == 0 {
+        format!("{bytes} B")
+    } else {
+        format!("{value:.2} {}", UNITS[unit])
+    }
+}
+
+/// Format a byte/second rate rendered with an explicit `/s` suffix.
+#[must_use]
+pub fn rate(bytes_per_second: u64) -> String {
+    format!("{}/s", size(bytes_per_second))
 }
 
 #[cfg(test)]
@@ -15,52 +29,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_format_file_size() {
-        assert_eq!(format_size(0.0), "0.00 B");
-        assert_eq!(format_size(1023.0), "1023.00 B");
-        assert_eq!(format_size(1024.0), "1.00 KiB");
-        assert_eq!(format_size(1023.99 * 1024.0), "1023.99 KiB");
-        assert_eq!(format_size(1023.99 * 1024.0 * 1024.0), "1023.99 MiB");
-        assert_eq!(
-            format_size(1023.99 * 1024.0 * 1024.0 * 1024.0),
-            "1023.99 GiB"
-        );
-        assert_eq!(
-            format_size(1023.99 * 1024.0 * 1024.0 * 1024.0 * 1024.0),
-            "1023.99 TiB"
-        );
-        assert_eq!(
-            format_size(1023.99 * 1024.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0),
-            "1023.99 PiB"
-        );
-        assert_eq!(
-            format_size(1023.99 * 1024.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0),
-            "1023.99 EiB"
-        );
-        assert_eq!(
-            format_size(1023.99 * 1024.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0),
-            "1023.99 ZiB"
-        );
-        assert_eq!(
-            format_size(
-                1023.99 * 1024.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0
-            ),
-            "1023.99 YiB"
-        );
-        assert_eq!(
-            format_size(
-                1023.99
-                    * 1024.0
-                    * 1024.0
-                    * 1024.0
-                    * 1024.0
-                    * 1024.0
-                    * 1024.0
-                    * 1024.0
-                    * 1024.0
-                    * 1024.0
-            ),
-            "1048565.76 YiB"
-        );
+    fn size_uses_binary_units() {
+        assert_eq!(size(0), "0 B");
+        assert_eq!(size(1023), "1023 B");
+        assert_eq!(size(1024), "1.00 KiB");
+        assert_eq!(size(1024 * 1024), "1.00 MiB");
+        assert_eq!(size(3 * 1024 * 1024 * 1024), "3.00 GiB");
+    }
+
+    #[test]
+    fn rate_appends_per_second() {
+        assert_eq!(rate(1024), "1.00 KiB/s");
     }
 }

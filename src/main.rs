@@ -1,41 +1,53 @@
+//! `fd`: a fast, multi-threaded downloader built on `fast-down-api`.
+
 #[macro_use]
 extern crate rust_i18n;
-mod args;
-mod commands;
+
+mod cli;
+mod cmd;
+mod config;
+mod error;
 mod fmt;
-mod model;
 mod progress;
-mod store;
 mod utils;
 
-use args::Args;
-use color_eyre::Result;
-use commands::{download, list};
+use cli::Args;
+use error::Result;
 use mimalloc::MiMalloc;
 use rust_i18n::set_locale;
+use std::process::ExitCode;
 
 #[global_allocator]
 static GLOBAL: MiMalloc = MiMalloc;
 
 i18n!("./locales", fallback = "en");
 
-fn init_locale() {
-    if let Some(ref locale) = sys_locale::get_locale() {
-        set_locale(locale);
+#[tokio::main]
+async fn main() -> ExitCode {
+    if let Some(locale) = sys_locale::get_locale() {
+        set_locale(&locale);
+    }
+    let Some(args) = (match Args::parse() {
+        Ok(args) => args,
+        Err(error) => {
+            eprintln!("fd: {error}");
+            return ExitCode::from(1);
+        }
+    }) else {
+        return ExitCode::SUCCESS;
+    };
+    match dispatch(args).await {
+        Ok(outcome) => ExitCode::from(outcome.code()),
+        Err(error) => {
+            eprintln!("fd: {error}");
+            ExitCode::from(1)
+        }
     }
 }
 
-const VERSION: &str = env!("CARGO_PKG_VERSION");
-
-#[tokio::main]
-async fn main() -> Result<()> {
-    init_locale();
-    color_eyre::install()?;
-    eprintln!("fast-down v{VERSION}");
-    let args = Args::parse()?;
+async fn dispatch(args: Args) -> Result<error::Outcome> {
     match args {
-        Args::Download(args) => download::download(args).await,
-        // Args::Update => update::update().await,
-        Args::List(args) => list::list(args).await,
+        Args::Download(args) => cmd::download::download(*args).await,
+        Args::List(args) => cmd::list::list(args).await,
     }
 }

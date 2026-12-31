@@ -32,6 +32,9 @@ pub struct DownloadArgs {
 
     /// Expand `--out` as a template: `{host}`, `{parent_path}`, `{file_name}`,
     /// `{file_stem}`, `{file_ext}` and chrono `%Y-%m-%d`-style sequences.
+    /// `{file_ext}` includes the leading dot: write `{file_stem}{file_ext}`
+    /// (for example `README.md`), not `{file_stem}.{file_ext}` (which produces
+    /// `README..md`).
     #[arg(long)]
     pub parse_filename: bool,
 

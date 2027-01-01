@@ -28,36 +28,44 @@ jobs:
         include:
           - build: linux-aarch64
             os: ubuntu-latest
-            target: aarch64-unknown-linux-musl
-            use-musl-tools: true
+            target: aarch64-unknown-linux-gnu
+            use-musl-tools: false
+            use-cross-gcc: true
           - build: linux-x86_64
             os: ubuntu-latest
             target: x86_64-unknown-linux-musl
             use-musl-tools: true
+            use-cross-gcc: false
           - build: linux-i686
             os: ubuntu-latest
             target: i686-unknown-linux-musl
             use-musl-tools: true
+            use-cross-gcc: false
           - build: macos-aarch64
             os: macos-14
             target: aarch64-apple-darwin
             use-musl-tools: false
+            use-cross-gcc: false
           - build: macos-x86_64
             os: macos-14
             target: x86_64-apple-darwin
             use-musl-tools: false
+            use-cross-gcc: false
           - build: windows-x86_64
             os: windows-2022
             target: x86_64-pc-windows-msvc
             use-musl-tools: false
+            use-cross-gcc: false
           - build: windows-i686
             os: windows-2022
             target: i686-pc-windows-msvc
             use-musl-tools: false
+            use-cross-gcc: false
           - build: windows-aarch64
             os: windows-2022
             target: aarch64-pc-windows-msvc
             use-musl-tools: false
+            use-cross-gcc: false
 
     steps:
       - name: Checkout repository
@@ -91,12 +99,18 @@ jobs:
         if: matrix.use-musl-tools
         run: sudo apt-get update && sudo apt-get install -y musl-tools
 
+      - name: Install aarch64 cross compiler
+        if: matrix.use-cross-gcc
+        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu libc6-dev-arm64-cross
+
       - name: Build binary
         working-directory: fast-down-org/cli
         shell: bash
         run: cargo build --verbose --release --target ${{ matrix.target }}
         env:
           RUST_BACKTRACE: 1
+          CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
+          AR_aarch64_unknown_linux_gnu: aarch64-linux-gnu-ar
 
       - name: Prepare Binary
         working-directory: fast-down-org/cli

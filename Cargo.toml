@@ -40,7 +40,7 @@ tokio = { version = "1.52.3", default-features = false, features = [
 ] }
 
 [profile.release]
-opt-level = 3
+opt-level = "z"
 strip = true
 lto = true
 panic = "abort"

@@ -63,14 +63,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
-          path: cli
+          path: fast-down-org/cli
 
       - name: Checkout core dependency
         uses: actions/checkout@v6
         with:
           repository: fast-down/core
           ref: main
-          path: core
+          path: fast-down-org/core
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
@@ -80,6 +80,7 @@ jobs:
       - name: Rust Cache
         uses: swatinem/rust-cache@v2
         with:
+          workspaces: fast-down-org/cli
           key: ${{ matrix.target }}
 
       - name: Install NASM
@@ -93,7 +94,7 @@ jobs:
           tool: cross
 
       - name: Build binary
-        working-directory: cli
+        working-directory: fast-down-org/cli
         shell: bash
         run: |
           if [ "${{ matrix.use-cross }}" == "true" ]; then
@@ -103,9 +104,10 @@ jobs:
           fi
         env:
           RUST_BACKTRACE: 1
+          CROSS_EXTRA_MOUNTS: ${{ github.workspace }}/fast-down-org/core:${{ github.workspace }}/fast-down-org/core
 
       - name: Prepare Binary
-        working-directory: cli
+        working-directory: fast-down-org/cli
         shell: bash
         run: |
           BIN_NAME="fd"

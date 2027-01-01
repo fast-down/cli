@@ -31,7 +31,7 @@ msg:
   mismatch: "无法续传: %{error}"
   mismatch-no-tty: "非交互式终端；如需重新下载请加 --force。"
   choose-action: "请选择操作:"
-  select-ips: "↑/↓ 移动，空格选择，回车确认。不选择则为使用默认网卡。"
+  select-ips: "输入要绑定的网卡编号，多个用逗号或空格分隔。留空则使用默认网卡。"
   no-interface: "未找到可用的网络接口。"
   interface-no-tty: "--interface 需要交互式终端；将使用默认网卡。"
 choice:

@@ -31,7 +31,7 @@ msg:
   mismatch: "無法續傳: %{error}"
   mismatch-no-tty: "非互動式終端；如需重新下載請加上 --force。"
   choose-action: "請選擇操作:"
-  select-ips: "↑/↓ 移動，空白鍵選擇，Enter 確認。未選擇則使用預設網路卡。"
+  select-ips: "輸入要綁定的網路卡編號，多個以逗號或空格分隔。留空則使用預設網路卡。"
   no-interface: "未找到可用的網路介面。"
   interface-no-tty: "--interface 需要互動式終端；將使用預設網路卡。"
 choice:

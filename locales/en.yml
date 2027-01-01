@@ -31,7 +31,7 @@ msg:
   mismatch: "Cannot resume: %{error}"
   mismatch-no-tty: "No interactive terminal; re-run with --force to start over."
   choose-action: "Choose an action:"
-  select-ips: "↑/↓ move, Space selects, Enter confirms. Leave empty to use the default interface."
+  select-ips: "Enter the numbers of the interfaces to bind, separated by commas or spaces. Leave empty to use the default interface."
   no-interface: "No usable network interfaces were found."
   interface-no-tty: "--interface needs an interactive terminal; using the default interface."
 choice:

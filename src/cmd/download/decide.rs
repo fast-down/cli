@@ -3,7 +3,7 @@
 
 use crate::cli::DownloadArgs;
 use fast_down_api::{ResumeOutcome, StartMode, StateError};
-use std::io::IsTerminal;
+use std::io::{BufRead, IsTerminal};
 
 /// What to do after resolving a download.
 pub enum Decision {
@@ -55,12 +55,51 @@ fn decide_interactively(error: &StateError) -> Decision {
     }
     options.push((t!("choice.cancel").to_string(), Decision::Cancel));
 
-    let labels: Vec<String> = options.iter().map(|(label, _)| label.clone()).collect();
-    let selected = dialoguer::Select::with_theme(&dialoguer::theme::ColorfulTheme::default())
-        .with_prompt(t!("msg.choose-action").to_string())
-        .items(&labels)
-        .default(0)
-        .interact()
-        .unwrap_or(labels.len() - 1);
+    eprintln!("{}", t!("msg.choose-action"));
+    for (index, (label, _)) in options.iter().enumerate() {
+        eprintln!("{}) {label}", index + 1);
+    }
+
+    let mut line = String::new();
+    let read = std::io::stdin().lock().read_line(&mut line);
+    let selected = match read {
+        Ok(_) => parse_choice(&line, options.len()),
+        Err(_) => options.len().saturating_sub(1),
+    };
     options.swap_remove(selected).1
+}
+
+/// Parse a 1-based numbered choice, defaulting to the last option (Cancel) on
+/// invalid input or EOF.
+fn parse_choice(input: &str, count: usize) -> usize {
+    input
+        .trim()
+        .parse::<usize>()
+        .ok()
+        .and_then(|number| number.checked_sub(1))
+        .filter(|&index| index < count)
+        .unwrap_or_else(|| count.saturating_sub(1))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_choice;
+
+    #[test]
+    fn parses_numbered_choices() {
+        assert_eq!(parse_choice("1\n", 3), 0);
+        assert_eq!(parse_choice(" 2 \n", 3), 1);
+        assert_eq!(parse_choice("3", 3), 2);
+        assert_eq!(parse_choice("2", 2), 1);
+    }
+
+    #[test]
+    fn invalid_choice_defaults_to_last_option() {
+        assert_eq!(parse_choice("", 3), 2);
+        assert_eq!(parse_choice("0", 3), 2);
+        assert_eq!(parse_choice("4", 3), 2);
+        assert_eq!(parse_choice("-1", 3), 2);
+        assert_eq!(parse_choice("abc", 3), 2);
+        assert_eq!(parse_choice("1 2", 3), 2);
+    }
 }

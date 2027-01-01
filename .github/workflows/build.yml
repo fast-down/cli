@@ -62,6 +62,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          path: cli
+
+      - name: Checkout core dependency
+        uses: actions/checkout@v6
+        with:
+          repository: fast-down/core
+          ref: main
+          path: core
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
@@ -84,6 +93,7 @@ jobs:
           tool: cross
 
       - name: Build binary
+        working-directory: cli
         shell: bash
         run: |
           if [ "${{ matrix.use-cross }}" == "true" ]; then
@@ -95,6 +105,7 @@ jobs:
           RUST_BACKTRACE: 1
 
       - name: Prepare Binary
+        working-directory: cli
         shell: bash
         run: |
           BIN_NAME="fd"
@@ -106,9 +117,9 @@ jobs:
             NEW_NAME="${BIN_NAME}-${{ matrix.build }}"
           fi
 
-          mkdir -p ./artifacts/
-          cp "target/${{ matrix.target }}/release/${EXE_NAME}" "./artifacts/${NEW_NAME}"
-          echo "ASSET_PATH=./artifacts/${NEW_NAME}" >> $GITHUB_ENV
+          mkdir -p "$GITHUB_WORKSPACE/artifacts/"
+          cp "target/${{ matrix.target }}/release/${EXE_NAME}" "$GITHUB_WORKSPACE/artifacts/${NEW_NAME}"
+          echo "ASSET_PATH=artifacts/${NEW_NAME}" >> $GITHUB_ENV
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7

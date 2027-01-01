@@ -31,41 +31,49 @@ jobs:
             target: aarch64-unknown-linux-gnu
             use-musl-tools: false
             use-cross-gcc: true
+            use-multilib: false
           - build: linux-x86_64
             os: ubuntu-latest
             target: x86_64-unknown-linux-musl
             use-musl-tools: true
             use-cross-gcc: false
+            use-multilib: false
           - build: linux-i686
             os: ubuntu-latest
-            target: i686-unknown-linux-musl
-            use-musl-tools: true
+            target: i686-unknown-linux-gnu
+            use-musl-tools: false
             use-cross-gcc: false
+            use-multilib: true
           - build: macos-aarch64
             os: macos-14
             target: aarch64-apple-darwin
             use-musl-tools: false
             use-cross-gcc: false
+            use-multilib: false
           - build: macos-x86_64
             os: macos-14
             target: x86_64-apple-darwin
             use-musl-tools: false
             use-cross-gcc: false
+            use-multilib: false
           - build: windows-x86_64
             os: windows-2022
             target: x86_64-pc-windows-msvc
             use-musl-tools: false
             use-cross-gcc: false
+            use-multilib: false
           - build: windows-i686
             os: windows-2022
             target: i686-pc-windows-msvc
             use-musl-tools: false
             use-cross-gcc: false
+            use-multilib: false
           - build: windows-aarch64
             os: windows-2022
             target: aarch64-pc-windows-msvc
             use-musl-tools: false
             use-cross-gcc: false
+            use-multilib: false
 
     steps:
       - name: Checkout repository
@@ -103,14 +111,22 @@ jobs:
         if: matrix.use-cross-gcc
         run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu libc6-dev-arm64-cross
 
+      - name: Install 32-bit multilib toolchain
+        if: matrix.use-multilib
+        run: sudo apt-get update && sudo apt-get install -y gcc-multilib
+
       - name: Build binary
         working-directory: fast-down-org/cli
         shell: bash
         run: cargo build --verbose --release --target ${{ matrix.target }}
         env:
           RUST_BACKTRACE: 1
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
           CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
           AR_aarch64_unknown_linux_gnu: aarch64-linux-gnu-ar
+          CARGO_TARGET_I686_UNKNOWN_LINUX_GNU_LINKER: gcc
+          CC_i686_unknown_linux_gnu: gcc
+          CFLAGS_i686_unknown_linux_gnu: -m32
 
       - name: Prepare Binary
         working-directory: fast-down-org/cli
